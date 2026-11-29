@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { Form, Formik } from "formik";
 import { KeyRound } from "lucide-react";
@@ -17,7 +18,6 @@ import { applyApiErrorToForm, type ApiFormErrorMap } from "@/lib/api/form-errors
 import { toSlug } from "@/lib/slug";
 
 import { signupInitialValues, signupSchema, type SignupValues } from "./signup-schema";
-import { SignupSentView } from "./signup-sent-view";
 
 /** Form values → POST /auth/register body. Only the API's fields; the backend rejects unknown ones. */
 function toRegisterRequest(values: SignupValues): RegisterRequest {
@@ -56,12 +56,8 @@ const SIGNUP_API_ERRORS: ApiFormErrorMap<SignupValues> = {
  * so it owns the card header too. See docs/logic/signup.md.
  */
 export function SignupForm() {
+  const router = useRouter();
   const registerMutation = useMutation({ mutationFn: register });
-
-  // The mutation keeps the 201 body, so no extra useState is needed.
-  if (registerMutation.isSuccess) {
-    return <SignupSentView email={registerMutation.data.user.email} />;
-  }
 
   return (
     <>
@@ -80,8 +76,8 @@ export function SignupForm() {
             helpers.setStatus(undefined); // clear the previous form-level message
             // `values` is valid here: Yup already ran.
             try {
-              await registerMutation.mutateAsync(toRegisterRequest(values));
-              // success: registerMutation.isSuccess is now true → the sent view renders
+              const data = await registerMutation.mutateAsync(toRegisterRequest(values));
+              router.push(`/email-sent?email=${encodeURIComponent(data.user.email)}`);
             } catch (error) {
               applyApiErrorToForm(error, helpers, SIGNUP_API_ERRORS);
             }

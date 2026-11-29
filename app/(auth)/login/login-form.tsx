@@ -19,11 +19,9 @@ import { login, type LoginRequest } from "@/lib/api/endpoints/auth";
 
 import { loginInitialValues, loginSchema, type LoginValues } from "./login-schema";
 
-type VerificationStatus = "email_not_verified" | "link_expired" | null;
-
 const LOGIN_API_ERRORS: ApiFormErrorMap<LoginValues> = {
   fields: { email: "email", password: "password" },
-  codes: {}, // 403 codes are handled manually below (they drive UI state, not field errors)
+  codes: {}, // 403 codes redirect to /email-sent; nothing maps to a field error
 };
 
 function toLoginRequest(values: LoginValues, token: string | null): LoginRequest {
@@ -43,7 +41,6 @@ export function LoginForm() {
   const [verificationToken, setVerificationToken] = useState<string | null>(
     searchParams.get("token")
   );
-  const [verificationStatus, setVerificationStatus] = useState<VerificationStatus>(null);
 
   const loginMutation = useMutation({ mutationFn: login });
 
@@ -54,7 +51,6 @@ export function LoginForm() {
         validationSchema={loginSchema}
         onSubmit={async (values, helpers) => {
           helpers.setStatus(undefined); // clear previous banner
-          setVerificationStatus(null); // clear previous resend CTA
 
           try {
             await loginMutation.mutateAsync(toLoginRequest(values, verificationToken));
@@ -70,14 +66,16 @@ export function LoginForm() {
                 helpers.setStatus({ formError: "Email or password is incorrect." });
                 return;
               }
-              // 403: verification required — inline CTA handles the message and action
+              // 403: account not verified — go to the dedicated email-sent screen
               if (error.code === "EMAIL_NOT_VERIFIED") {
-                setVerificationStatus("email_not_verified");
+                router.push(`/email-sent?email=${encodeURIComponent(values.email)}`);
                 return;
               }
               if (error.code === "VERIFICATION_LINK_EXPIRED") {
-                setVerificationStatus("link_expired");
-                setVerificationToken(null); // drop expired token; don't send it again
+                // Clear the expired token from the URL before leaving this page
+                window.history.replaceState({}, "", "/login");
+                setVerificationToken(null);
+                router.push(`/email-sent?email=${encodeURIComponent(values.email)}`);
                 return;
               }
             }
@@ -113,22 +111,6 @@ export function LoginForm() {
               />
               <FormCheckbox name="remember" label="Remember me" />
               <FormErrorBanner />
-              {verificationStatus && (
-                <p className="text-sm text-muted-foreground" role="alert">
-                  {verificationStatus === "link_expired"
-                    ? "Your verification link has expired. "
-                    : "Please verify your email before logging in. "}
-                  <button
-                    type="button"
-                    className="underline hover:text-foreground"
-                    onClick={() => {
-                      // TODO: connect to backend (POST /auth/resendEmailVerifLink)
-                    }}
-                  >
-                    Resend link
-                  </button>
-                </p>
-              )}
               <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
                 {isSubmitting ? "Logging in…" : "Log in"}
               </Button>

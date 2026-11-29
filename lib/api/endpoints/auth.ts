@@ -46,3 +46,27 @@ export async function login(body: LoginRequest): Promise<LoginResponse> {
   const { data } = await apiClient.post<LoginResponse>("/auth/login", body);
   return data;
 }
+
+/** Body of POST /auth/resendEmailVerifLink. */
+export type ResendEmailVerifLinkRequest = {
+  email: string;
+};
+
+/** 200 body of POST /auth/resendEmailVerifLink. */
+export type ResendEmailVerifLinkResponse = {
+  message: string;
+};
+
+/**
+ * Sends a new verification link. Returns 200 for any valid email (unknown, unverified, or
+ * already verified) so the endpoint can't be used to enumerate accounts.
+ */
+export async function resendEmailVerifLink(
+  body: ResendEmailVerifLinkRequest
+): Promise<ResendEmailVerifLinkResponse> {
+  const { data } = await apiClient.post<ResendEmailVerifLinkResponse>(
+    "/auth/resendEmailVerifLink",
+    body
+  );
+  return data;
+}
