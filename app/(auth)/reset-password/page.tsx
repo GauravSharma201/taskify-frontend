@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 
 import { Card } from "@/components/ui/card";
 
-import { ResetPasswordForm } from "./reset-password-form";
 import { ResetPasswordInvalidLink } from "./reset-password-invalid-link";
+import { ResetPasswordVerify } from "./reset-password-verify";
 
 export const metadata: Metadata = {
   title: "Set new password",
@@ -22,8 +22,7 @@ export default async function ResetPasswordPage({
 
   return (
     <Card className="w-full max-w-[434px] gap-6 px-6 py-8 shadow-raised sm:px-10">
-      {/* TODO: connect to backend — check the token (POST /auth/reset-password/verify) and pass it to the form */}
-      {token ? <ResetPasswordForm /> : <ResetPasswordInvalidLink />}
+      {token ? <ResetPasswordVerify token={token} /> : <ResetPasswordInvalidLink />}
     </Card>
   );
 }

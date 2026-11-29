@@ -70,3 +70,46 @@ export async function resendEmailVerifLink(
   );
   return data;
 }
+
+/** Body of POST /auth/forgot-password. */
+export type ForgotPasswordRequest = { email: string };
+
+/** 200 body of POST /auth/forgot-password. */
+export type ForgotPasswordResponse = { message: string };
+
+/** Emails a reset link. Returns 200 for any valid email (can't enumerate accounts). */
+export async function forgotPassword(
+  body: ForgotPasswordRequest
+): Promise<ForgotPasswordResponse> {
+  const { data } = await apiClient.post<ForgotPasswordResponse>("/auth/forgot-password", body);
+  return data;
+}
+
+/** Body of POST /auth/reset-password/verify. */
+export type ResetPasswordVerifyRequest = { token: string };
+
+/** 200 body of POST /auth/reset-password/verify. */
+export type ResetPasswordVerifyResponse = { valid: boolean };
+
+/** Checks if a reset link is still usable WITHOUT using it up. Call on page load. */
+export async function resetPasswordVerify(
+  body: ResetPasswordVerifyRequest
+): Promise<ResetPasswordVerifyResponse> {
+  const { data } = await apiClient.post<ResetPasswordVerifyResponse>(
+    "/auth/reset-password/verify",
+    body
+  );
+  return data;
+}
+
+/** Body of POST /auth/reset-password. */
+export type ResetPasswordRequest = { token: string; newPassword: string };
+
+/** 200 body of POST /auth/reset-password. */
+export type ResetPasswordResponse = { message: string };
+
+/** Sets a new password and uses up the reset link. */
+export async function resetPassword(body: ResetPasswordRequest): Promise<ResetPasswordResponse> {
+  const { data } = await apiClient.post<ResetPasswordResponse>("/auth/reset-password", body);
+  return data;
+}
