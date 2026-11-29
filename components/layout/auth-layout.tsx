@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
 import { BoardColumn } from "@/components/common/board-column";
+import { FeatureCard } from "@/components/common/feature-card";
 import { Logo } from "@/components/common/logo";
 import { TaskCard } from "@/components/common/task-card";
 
@@ -45,6 +46,32 @@ export function AuthBoardPreview() {
         </BoardColumn>
       ))}
     </div>
+  );
+}
+
+const RECOVERY_STEPS = [
+  "Enter the email you use for Taskify",
+  "Open the recovery link we email you",
+  "Choose a new password and log in",
+];
+
+/**
+ * The 3 password-recovery steps for the brand panel (forgot / reset password).
+ * `current` (1–3) marks that step and ticks the ones before it; omit it for plain numbered steps.
+ */
+export function AuthRecoverySteps({ current }: { current?: 1 | 2 | 3 }) {
+  return (
+    <ol className="flex max-w-[460px] flex-col gap-3">
+      {RECOVERY_STEPS.map((title, i) => {
+        const step = i + 1;
+        const status = !current ? undefined : step < current ? "done" : step === current ? "current" : undefined;
+        return (
+          <li key={title}>
+            <FeatureCard step={step} status={status} title={title} />
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
